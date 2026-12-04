@@ -46,3 +46,22 @@ Mini-SuperMarket-hotensinhvien/
 │   └── FormCustomerManagement.cs       # Giao diện Quản lý Khách hàng (CRUD & Search)
 │
 └── README.md                           # Tài liệu mô tả dự án
+
+## 🚀 4. Hướng dẫn Chạy và Kiểm thử Dự án
+### Cách chạy đồng thời cả 2 Project trên Visual Studio
+1. Mở tệp `.sln` bằng Visual Studio.
+2. Nhấp chuột phải vào tên Solution (trên cùng) → chọn **Properties**.
+3. Chọn mục **Startup Project** → tích chọn **Multiple startup projects**.
+4. Thiết lập cột **Action** cho cả 2 project thành **Start**:
+   * `MiniSupermarket.API` → **Start**
+   * `MiniSupermarket.WinForms` → **Start**
+5. Nhấn **Apply** → **OK**, sau đó nhấn **F5** để khởi chạy đồng thời Web API (Swagger UI) và giao diện WinForms.
+
+
+
+---
+
+## 👨‍💻 5. Tác giả
+* **Họ tên sinh viên:Hán Minh Nghiêm
+* **Mã sinh viên: 2124110319
+* **Lớp học phần:CCQ2411E
