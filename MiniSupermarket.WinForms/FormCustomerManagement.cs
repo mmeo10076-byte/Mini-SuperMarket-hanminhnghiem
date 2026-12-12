@@ -1,14 +1,11 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
 {
     public partial class FormCustomerManagement : Form
     {
-        private static readonly HttpClient _client = new HttpClient
-        {
-            BaseAddress = new Uri("https://localhost:7163/api/")
-        };
+        private static HttpClient GetAuthenticatedClient() => ApiClientService.CreateClient();
 
         public FormCustomerManagement()
         {
@@ -18,6 +15,12 @@ namespace MiniSupermarket.WinForms
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
             cboMembershipRank.SelectedIndex = 0; // Mặc định chọn "Chuẩn"
+            Text = $"Quản lý Khách hàng - Quyền: {SessionManager.CurrentRole}";
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
             await LoadDataAsync();
         }
 
@@ -25,7 +28,8 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                var customers = await _client.GetFromJsonAsync<List<CustomerDto>>("customers");
+                using var client = GetAuthenticatedClient();
+                var customers = await client.GetFromJsonAsync<List<CustomerDto>>("customers");
                 dgvCustomers.DataSource = customers;
             }
             catch (Exception ex)
@@ -62,7 +66,11 @@ namespace MiniSupermarket.WinForms
                 return;
             }
 
-            int.TryParse(txtRewardPoints.Text, out int points);
+            if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0 || points > 1000000)
+            {
+                MessageBox.Show("Điểm tích lũy phải là số từ 0 đến 1.000.000.", "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             var newCustomer = new
             {
                 CustomerName = txtCustomerName.Text.Trim(),
@@ -74,7 +82,8 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var response = await _client.PostAsJsonAsync("customers", newCustomer);
+                using var client = GetAuthenticatedClient();
+                var response = await client.PostAsJsonAsync("customers", newCustomer);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Thêm khách hàng thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -102,7 +111,11 @@ namespace MiniSupermarket.WinForms
             }
 
             int id = int.Parse(txtCustomerId.Text);
-            int.TryParse(txtRewardPoints.Text, out int points);
+            if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0 || points > 1000000)
+            {
+                MessageBox.Show("Điểm tích lũy phải là số từ 0 đến 1.000.000.", "Dữ liệu không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             var updateCustomer = new
             {
@@ -114,7 +127,8 @@ namespace MiniSupermarket.WinForms
                 MembershipRank = cboMembershipRank.SelectedItem?.ToString() ?? "Chuẩn"
             };
 
-            var response = await _client.PutAsJsonAsync($"customers/{id}", updateCustomer);
+            using var client = GetAuthenticatedClient();
+            var response = await client.PutAsJsonAsync($"customers/{id}", updateCustomer);
             if (response.IsSuccessStatusCode)
             {
                 MessageBox.Show("Cập nhật thông tin thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -139,7 +153,8 @@ namespace MiniSupermarket.WinForms
             var confirm = MessageBox.Show($"Bạn có chắc muốn xóa khách hàng ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm == DialogResult.Yes)
             {
-                var response = await _client.DeleteAsync($"customers/{id}");
+                using var client = GetAuthenticatedClient();
+                var response = await client.DeleteAsync($"customers/{id}");
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Đã xóa khách hàng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -165,7 +180,8 @@ namespace MiniSupermarket.WinForms
             try
             {
                 string encoded = Uri.EscapeDataString(keyword);
-                var result = await _client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={encoded}");
+                using var client = GetAuthenticatedClient();
+                var result = await client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={encoded}");
                 dgvCustomers.DataSource = result;
             }
             catch (Exception ex)

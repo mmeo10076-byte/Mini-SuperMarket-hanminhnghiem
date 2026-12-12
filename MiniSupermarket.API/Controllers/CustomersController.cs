@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Cashier")]
     public class CustomersController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên bộ nhớ (In-Memory)
@@ -101,6 +103,7 @@ namespace MiniSupermarket.API.Controllers
 
         // 6. DELETE: api/customers/{id} (Xóa khách hàng)
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var existing = _customers.FirstOrDefault(c => c.CustomerId == id);
