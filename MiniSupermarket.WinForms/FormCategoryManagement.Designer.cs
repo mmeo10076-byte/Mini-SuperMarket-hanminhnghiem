@@ -1,4 +1,4 @@
-﻿namespace MiniSupermarket.WinForms
+namespace MiniSupermarket.WinForms
 {
     partial class FormCategoryManagement
     {
@@ -263,7 +263,7 @@
             Font = new Font("Segoe UI", 10F);
             Name = "FormCategoryManagement";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản Lý Nhóm Hàng Hóa - MiniSupermarket";
+            Text = "Danh sách Nhóm hàng - Văn phòng phẩm Sunny";
             Load += FormCategoryManagement_Load;
             grpSearch.ResumeLayout(false);
             grpSearch.PerformLayout();

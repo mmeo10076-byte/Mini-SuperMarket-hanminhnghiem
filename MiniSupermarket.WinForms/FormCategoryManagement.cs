@@ -10,8 +10,20 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
             AddLogoutButton();
+            ApplyRolePermissions();
         }
 
+        private void ApplyRolePermissions()
+        {
+            if (SessionManager.CurrentRole == "Admin") return;
+
+            Text = "Danh sách nhóm hàng hóa - Cashier";
+            txtCategoryName.ReadOnly = true;
+            txtDescription.ReadOnly = true;
+            btnAdd.Enabled = false;
+            btnUpdate.Enabled = false;
+            btnDelete.Enabled = false;
+        }
         // Tạo nút Đăng xuất ngay trên giao diện để có thể đăng nhập lại / đổi tài khoản
         private void AddLogoutButton()
         {

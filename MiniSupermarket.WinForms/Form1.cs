@@ -15,14 +15,15 @@ namespace MiniSupermarket.WinForms
 
         private void BuildRoleMenu()
         {
-            Text = $"MiniSupermarket - {SessionManager.CurrentRole}";
+            bool isAdmin = SessionManager.CurrentRole == "Admin";
+            Text = $"Sunny Văn phòng phẩm - {SessionManager.CurrentRole}";
             StartPosition = FormStartPosition.CenterScreen;
-            Size = new Size(480, SessionManager.CurrentRole == "Admin" ? 380 : 310);
+            Size = new Size(480, 380);
             BackColor = Color.WhiteSmoke;
 
             var title = new Label
             {
-                Text = SessionManager.CurrentRole == "Admin" ? "BẢNG ĐIỀU KHIỂN QUẢN TRỊ" : "MÀN HÌNH NHÂN VIÊN THU NGÂN",
+                Text = isAdmin ? "QUẢN TRỊ CỬA HÀNG VĂN PHÒNG PHẨM SUNNY" : "NHÂN VIÊN CỬA HÀNG SUNNY",
                 Font = new Font("Segoe UI", 14F, FontStyle.Bold),
                 AutoSize = true,
                 Location = new Point(65, 25)
@@ -30,21 +31,25 @@ namespace MiniSupermarket.WinForms
             Controls.Add(title);
 
             int y = 85;
-            if (SessionManager.CurrentRole == "Admin")
+            if (isAdmin)
             {
                 AddMenuButton("Quản lý Nhóm hàng hóa", y, () => OpenForm(new FormCategoryManagement()));
                 y += 65;
+                AddMenuButton("Quản lý Khách hàng thân thiết", y, () => OpenForm(new FormCustomerManagement()));
             }
-            AddMenuButton("Quản lý Khách hàng thân thiết", y, () => OpenForm(new FormCustomerManagement()));
+            else
+            {
+                AddMenuButton("Xem danh sách nhóm hàng hóa", y, () => OpenForm(new FormCategoryManagement()));
+            }
 
             var label = new Label
             {
-                Text = SessionManager.CurrentRole == "Admin"
-                    ? "Admin: toàn quyền quản lý danh mục và khách hàng."
-                    : "Cashier: quản lý khách hàng; không được xóa hoặc quản lý nhóm hàng.",
+                Text = isAdmin
+                    ? "Admin: quản lý nhóm hàng và khách hàng."
+                    : "Cashier: chỉ xem danh sách nhóm hàng hóa.",
                 AutoSize = false,
                 Size = new Size(410, 42),
-                Location = new Point(28, y + 58),
+                Location = new Point(28, 210),
                 ForeColor = Color.DimGray
             };
             Controls.Add(label);
@@ -52,7 +57,7 @@ namespace MiniSupermarket.WinForms
             var btnLogout = new Button
             {
                 Text = "Đăng xuất / Đổi tài khoản",
-                Location = new Point(65, y + 105),
+                Location = new Point(65, 265),
                 Size = new Size(330, 40),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 BackColor = Color.FromArgb(108, 117, 125),
@@ -103,3 +108,4 @@ namespace MiniSupermarket.WinForms
         }
     }
 }
+

@@ -1,4 +1,4 @@
-# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+# 🖊️ SUNNY — HỆ THỐNG QUẢN LÝ CỬA HÀNG VĂN PHÒNG PHẨM
 
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
@@ -83,13 +83,42 @@ Dự án đã tích hợp đăng nhập JWT cho hai tài khoản thực hành: `
 
 | Chức năng | Admin | Cashier |
 | --- | --- | --- |
-| Nhóm hàng | Xem, thêm, sửa, xóa | Không được mở; API chỉ cho Admin ghi |
-| Khách hàng | Xem, tìm, thêm, sửa, xóa | Xem, tìm, thêm, sửa; không được xóa |
+| Nhóm hàng | Xem, thêm, sửa, xóa | Chỉ xem danh sách |
+| Khách hàng | Xem, tìm, thêm, sửa, xóa | Không được truy cập |
 | Endpoint kiểm tra | `GET /api/categories/admin-dashboard` | `GET /api/categories/staff-pos` |
 
-`Customer` kiểm tra tên, số điện thoại, địa chỉ và điểm bằng Data Annotations. `CustomersController` yêu cầu JWT cho toàn bộ endpoint và role Admin riêng cho lệnh xóa. Dữ liệu hiện vẫn lưu In-Memory nên trở về mẫu khi API khởi động lại.
+`Customer` kiểm tra tên, số điện thoại, địa chỉ và điểm bằng Data Annotations. `CustomersController` chỉ cho phép Admin truy cập; Cashier bị chặn ở backend. Dữ liệu hiện vẫn lưu In-Memory nên trở về mẫu khi API khởi động lại.
 
 API dùng HTTPS `https://localhost:7163` theo `MiniSupermarket.API/Properties/launchSettings.json`. Nếu thay đổi cổng, cập nhật `ApiClientService.ApiBaseAddress` trong `MiniSupermarket.WinForms/SessionManager.cs`.
+
+---
+
+## Buổi 3 – SQL Server và Entity Framework Core
+
+Đề tài: **Xây dựng Hệ thống Quản lý Cửa hàng Bán lẻ áp dụng Cơ chế Bảo mật JWT — Cửa hàng Văn phòng phẩm Sunny**.
+
+Buổi 3 thay lưu dữ liệu In-Memory bằng SQL Server và EF Core Code-First. `SupermarketDbContext` ánh xạ đủ sáu bảng `Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails`. Các khóa ngoại nối sản phẩm với nhóm hàng, hóa đơn với khách hàng, và chi tiết hóa đơn với hóa đơn/sản phẩm. `Product` có giá vốn, giá bán, tồn kho, đơn vị tính và mã vạch duy nhất.
+
+Cơ sở dữ liệu mặc định là `MiniSupermarketDb` trên `(localdb)\MSSQLLocalDB`. Chuỗi kết nối nằm trong `MiniSupermarket.API/appsettings.json`. Nếu dùng SQL Server Express, đổi `Server=(localdb)\MSSQLLocalDB` thành `Server=.\SQLEXPRESS`.
+
+### Tạo hoặc cập nhật cơ sở dữ liệu
+
+Trong Visual Studio, chọn project `MiniSupermarket.API` làm Default project ở Package Manager Console, rồi chạy:
+
+```powershell
+Update-Database
+```
+
+Hoặc dùng terminal tại thư mục solution:
+
+```powershell
+dotnet tool restore
+dotnet ef database update --project MiniSupermarket.API
+```
+
+Các migration gồm `InitialCreateDatabase`, `AddCustomersTable` và `AddUsersOrdersOrderDetails`. Sau khi cập nhật, SQL Server có đủ sáu bảng, 15 nhóm hàng văn phòng phẩm Sunny, 3 khách hàng mẫu và hai tài khoản đăng nhập mẫu (`admin / 123456`, `cashier / 123456`). Mật khẩu tài khoản được lưu dưới dạng hash. Cột `Price` cũ được đổi tên thành `SellingPrice` để giữ lại giá đã lưu; `CostPrice` và `Unit` được thêm mới.
+
+Phần Buổi 3 hiện có API EF Core cho Categories và Customers; sáu bảng đã sẵn sàng làm nền cho các phân hệ sản phẩm, nhân viên và đơn hàng trong các bước tiếp theo. Mô tả POS yêu cầu giao dịch ADO.NET có transaction và báo cáo Stored Procedure; đây là nghiệp vụ mở rộng, chưa được tạo chỉ bằng việc thêm sáu bảng.
 
 ---
 

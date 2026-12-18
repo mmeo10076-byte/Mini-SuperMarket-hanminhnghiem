@@ -21,7 +21,7 @@ private Label lblTitle = null!;
 
         private void BuildLoginUI()
         {
-            this.Text = "Đăng nhập hệ thống - MiniSupermarket";
+            this.Text = "Đăng nhập hệ thống - Văn phòng phẩm Sunny";
             this.Size = new Size(400, 260);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -132,6 +132,7 @@ private Label lblTitle = null!;
         }
     }
 }
+
 
 
 

@@ -1,123 +1,103 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
 {
-    [Route("api/[controller]")] // Định tuyến cơ sở: /api/categories
+    [Route("api/[controller]")]
     [ApiController]
     [Authorize]
     public class CategoriesController : ControllerBase
     {
+        private readonly SupermarketDbContext _context;
 
-        // Dữ liệu mẫu lưu tạm trên bộ nhớ RAM (In-Memory) phục vụ kiểm thử khi chưa có Database
-        private static readonly List<Category> _categories = new() {
-            new Category { CategoryId = 1, CategoryName = "Bánh kẹo & Đồ ăn vặt", Description = "Snack, bánh quy, kẹo dẻo" },
-            new Category { CategoryId = 2, CategoryName = "Nước giải khát & Trà", Description = "Nước ngọt, nước khoáng, trà" },
-            new Category { CategoryId = 3, CategoryName = "Sữa & Sản phẩm từ sữa", Description = "Sữa tươi, sữa chua, phô mai" },
-            new Category { CategoryId = 4, CategoryName = "Mì gói & Thực phẩm ăn liền", Description = "Mì ăn liền, phở khô, cháo gói" },
-            new Category { CategoryId = 5, CategoryName = "Gia vị & Dầu ăn", Description = "Nước mắm, hạt nêm, dầu thực vật" }
-        };
+        public CategoriesController(SupermarketDbContext context) => _context = context;
 
-        // 1. READ: Lấy toàn bộ danh sách nhóm hàng (GET /api/categories)
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<ActionResult<IEnumerable<Category>>> GetAll() =>
+            Ok(await _context.Categories.AsNoTracking().ToListAsync());
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<Category>> GetById(int id)
         {
-            // Trả về mã 200 OK kèm theo danh sách JSON
-            return Ok(_categories);
+            var category = await _context.Categories.FindAsync(id);
+            return category is null
+                ? NotFound(new { message = "Không tìm thấy nhóm hàng trong cơ sở dữ liệu." })
+                : Ok(category);
         }
 
-        // 2. READ: Lấy chi tiết một nhóm hàng theo ID (GET /api/categories/{id})
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
-        {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
-            if (cat == null)
-            {
-                // Trả về mã lỗi 404 nếu không tìm thấy ID tương ứng
-                return NotFound(new { message = "Không tìm thấy nhóm hàng!" });
-            }
-            return Ok(cat);
-        }
-
-        // 3. SEARCH: Tìm kiếm nhóm hàng theo từ khóa qua Query String (GET /api/categories/search?keyword=...)
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string keyword)
+        public async Task<ActionResult<IEnumerable<Category>>> Search([FromQuery] string keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
-            {
-                return BadRequest(new { message = "Vui lòng nhập từ khóa!" });
-            }
-            // Lọc danh sách theo tên chứa từ khóa (không phân biệt chữ hoa/thường)
-            var result = _categories
-                .Where(c => c.CategoryName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+                return BadRequest(new { message = "Vui lòng nhập từ khóa tìm kiếm." });
+
+            var result = await _context.Categories
+                .AsNoTracking()
+                .Where(category => category.CategoryName.Contains(keyword))
+                .ToListAsync();
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới nhóm hàng (POST /api/categories)
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public IActionResult Create([FromBody] Category newCat)
+        public async Task<ActionResult<Category>> Create([FromBody] Category newCategory)
         {
-            if (string.IsNullOrWhiteSpace(newCat.CategoryName))
-            {
-                return BadRequest(new { message = "Tên không được trống!" });
-            }
-            // Tự động tăng ID tiếp theo
-            newCat.CategoryId = _categories.Count > 0 ? _categories.Max(c => c.CategoryId) + 1 : 1;
-            _categories.Add(newCat);
+            var normalizedName = newCategory.CategoryName.Trim();
+            if (await _context.Categories.AnyAsync(category => category.CategoryName == normalizedName))
+                return Conflict(new { message = $"Tên nhóm hàng '{normalizedName}' đã tồn tại." });
 
-            // Trả về mã 201 Created kèm đường dẫn dẫn tới bản ghi mới tạo
-            return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
+            newCategory.CategoryName = normalizedName;
+            newCategory.Description = newCategory.Description?.Trim();
+            _context.Categories.Add(newCategory);
+            await _context.SaveChangesAsync();
+            return CreatedAtAction(nameof(GetById), new { id = newCategory.CategoryId }, newCategory);
         }
 
-        // 5. UPDATE: Cập nhật thông tin nhóm hàng (PUT /api/categories/{id})
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public IActionResult Update(int id, [FromBody] Category updateCat)
+        public async Task<IActionResult> Update(int id, [FromBody] Category updateCategory)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
-            if (cat == null)
-            {
-                return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
-            }
-            // Cập nhật giá trị mới
-            cat.CategoryName = updateCat.CategoryName;
-            cat.Description = updateCat.Description;
+            var category = await _context.Categories.FindAsync(id);
+            if (category is null)
+                return NotFound(new { message = "Không tìm thấy nhóm hàng cần cập nhật." });
 
-            // Trả về mã 204 NoContent biểu thị cập nhật thành công nhưng không cần trả về dữ liệu mới
+            var normalizedName = updateCategory.CategoryName.Trim();
+            if (await _context.Categories.AnyAsync(item => item.CategoryId != id && item.CategoryName == normalizedName))
+                return Conflict(new { message = $"Tên nhóm hàng '{normalizedName}' đã tồn tại." });
+
+            category.CategoryName = normalizedName;
+            category.Description = updateCategory.Description?.Trim();
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        // 6. DELETE: Xóa nhóm hàng theo ID (DELETE /api/categories/{id})
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         [Authorize(Roles = "Admin")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
-            if (cat == null)
-            {
-                return NotFound(new { message = "Không tìm thấy nhóm hàng cần xóa!" });
-            }
-            _categories.Remove(cat);
+            var category = await _context.Categories.FindAsync(id);
+            if (category is null)
+                return NotFound(new { message = "Không tìm thấy nhóm hàng cần xóa." });
+
+            if (await _context.Products.AnyAsync(product => product.CategoryId == id))
+                return Conflict(new { message = "Không thể xóa nhóm hàng đang có sản phẩm." });
+
+            _context.Categories.Remove(category);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        // 7. Kiểm tra quyền Admin (Chỉ tài khoản có Role = Admin mới được gọi)
         [HttpGet("admin-dashboard")]
         [Authorize(Roles = "Admin")]
-        public IActionResult GetAdminDashboard()
-        {
-            return Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini." });
-        }
+        public IActionResult GetAdminDashboard() =>
+            Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini." });
 
-        // 8. Kiểm tra quyền chung cho nhân viên (Cả Admin và Cashier đều gọi được)
         [HttpGet("staff-pos")]
         [Authorize(Roles = "Admin,Cashier")]
-        public IActionResult GetStaffPos()
-        {
-            return Ok(new { message = "Màn hình POS Thu ngân sẵn sàng phục vụ bán hàng." });
-        }
+        public IActionResult GetStaffPos() =>
+            Ok(new { message = "Màn hình POS Thu ngân sẵn sàng phục vụ bán hàng." });
     }
 }

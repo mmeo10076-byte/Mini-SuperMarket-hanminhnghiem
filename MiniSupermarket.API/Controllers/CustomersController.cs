@@ -1,116 +1,99 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin,Cashier")]
+    [Authorize(Roles = "Admin")]
     public class CustomersController : ControllerBase
     {
-        // Dữ liệu mẫu lưu tạm trên bộ nhớ (In-Memory)
-        private static readonly List<Customer> _customers = new List<Customer>
-        {
-            new Customer { CustomerId = 1, CustomerName = "Nguyễn Văn An", PhoneNumber = "0901234567", Address = "Quận 1, TP.HCM", RewardPoints = 150, MembershipRank = "Bạc" },
-            new Customer { CustomerId = 2, CustomerName = "Trần Thị Bình", PhoneNumber = "0912345678", Address = "Thủ Đức, TP.HCM", RewardPoints = 520, MembershipRank = "Vàng" },
-            new Customer { CustomerId = 3, CustomerName = "Lê Hoàng Cường", PhoneNumber = "0987654321", Address = "Quận 7, TP.HCM", RewardPoints = 50, MembershipRank = "Chuẩn" },
-            new Customer { CustomerId = 4, CustomerName = "Phạm Minh Dung", PhoneNumber = "0933445566", Address = "Bình Thạnh, TP.HCM", RewardPoints = 1200, MembershipRank = "Bạch Kim" }
-        };
+        private readonly SupermarketDbContext _context;
 
-        // 1. GET: api/customers (Lấy toàn bộ danh sách)
+        public CustomersController(SupermarketDbContext context) => _context = context;
+
         [HttpGet]
-        public ActionResult<IEnumerable<Customer>> GetAll()
+        public async Task<ActionResult<IEnumerable<Customer>>> GetAll() =>
+            Ok(await _context.Customers.AsNoTracking().ToListAsync());
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<Customer>> GetById(int id)
         {
-            return Ok(_customers);
+            var customer = await _context.Customers.FindAsync(id);
+            return customer is null
+                ? NotFound(new { message = $"Không tìm thấy khách hàng ID = {id}." })
+                : Ok(customer);
         }
 
-        // 2. GET: api/customers/{id} (Lấy theo ID)
-        [HttpGet("{id}")]
-        public ActionResult<Customer> GetById(int id)
-        {
-            var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
-            if (customer == null) return NotFound($"Không tìm thấy khách hàng ID = {id}");
-            return Ok(customer);
-        }
-
-        // 3. GET: api/customers/search?keyword=... (Tìm theo tên hoặc số điện thoại)
         [HttpGet("search")]
-        public ActionResult<IEnumerable<Customer>> Search([FromQuery] string keyword)
+        public async Task<ActionResult<IEnumerable<Customer>>> Search([FromQuery] string keyword)
         {
-            if (string.IsNullOrWhiteSpace(keyword)) return Ok(_customers);
+            if (string.IsNullOrWhiteSpace(keyword))
+                return BadRequest(new { message = "Vui lòng nhập tên hoặc số điện thoại cần tìm." });
 
-            var result = _customers.Where(c =>
-                c.CustomerName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
-                c.PhoneNumber.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-            ).ToList();
-
+            var result = await _context.Customers
+                .AsNoTracking()
+                .Where(customer => customer.CustomerName.Contains(keyword) || customer.PhoneNumber.Contains(keyword))
+                .ToListAsync();
             return Ok(result);
         }
 
-        // 4. POST: api/customers (Thêm khách hàng mới - kiểm tra trùng SĐT)
         [HttpPost]
-        public ActionResult<Customer> Create([FromBody] Customer newCustomer)
+        public async Task<ActionResult<Customer>> Create([FromBody] Customer newCustomer)
         {
-            if (!ModelState.IsValid) return BadRequest(ModelState);
-
-            string normalizedPhone = newCustomer.PhoneNumber.Trim();
-            bool isDuplicatePhone = _customers.Any(c =>
-                c.PhoneNumber.Trim().Equals(normalizedPhone, StringComparison.OrdinalIgnoreCase));
-
-            if (isDuplicatePhone)
-            {
-                return Conflict($"Số điện thoại '{normalizedPhone}' đã tồn tại trong hệ thống!");
-            }
-
-            int nextId = _customers.Any() ? _customers.Max(c => c.CustomerId) + 1 : 1;
-            newCustomer.CustomerId = nextId;
             newCustomer.CustomerName = newCustomer.CustomerName.Trim();
-            newCustomer.PhoneNumber = normalizedPhone;
+            newCustomer.PhoneNumber = newCustomer.PhoneNumber.Trim();
             newCustomer.Address = newCustomer.Address?.Trim();
-            if (string.IsNullOrWhiteSpace(newCustomer.MembershipRank))
-                newCustomer.MembershipRank = "Chuẩn";
+            newCustomer.MembershipRank = string.IsNullOrWhiteSpace(newCustomer.MembershipRank)
+                ? "Chuẩn"
+                : newCustomer.MembershipRank.Trim();
 
-            _customers.Add(newCustomer);
+            if (await _context.Customers.AnyAsync(customer => customer.PhoneNumber == newCustomer.PhoneNumber))
+                return Conflict(new { message = $"Số điện thoại '{newCustomer.PhoneNumber}' đã tồn tại." });
+
+            _context.Customers.Add(newCustomer);
+            await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
-        // 5. PUT: api/customers/{id} (Cập nhật thông tin - kiểm tra trùng SĐT với khách khác)
-        [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] Customer updatedCustomer)
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update(int id, [FromBody] Customer updatedCustomer)
         {
-            var existing = _customers.FirstOrDefault(c => c.CustomerId == id);
-            if (existing == null) return NotFound($"Không tìm thấy khách hàng ID = {id}");
+            var customer = await _context.Customers.FindAsync(id);
+            if (customer is null)
+                return NotFound(new { message = $"Không tìm thấy khách hàng ID = {id}." });
 
-            string normalizedPhone = updatedCustomer.PhoneNumber.Trim();
-            bool isDuplicatePhone = _customers.Any(c =>
-                c.CustomerId != id &&
-                c.PhoneNumber.Trim().Equals(normalizedPhone, StringComparison.OrdinalIgnoreCase));
+            var phone = updatedCustomer.PhoneNumber.Trim();
+            if (await _context.Customers.AnyAsync(item => item.CustomerId != id && item.PhoneNumber == phone))
+                return Conflict(new { message = $"Số điện thoại '{phone}' đã được sử dụng bởi khách hàng khác." });
 
-            if (isDuplicatePhone)
-            {
-                return Conflict($"Số điện thoại '{normalizedPhone}' đã được sử dụng bởi khách hàng khác!");
-            }
-
-            existing.CustomerName = updatedCustomer.CustomerName.Trim();
-            existing.PhoneNumber = normalizedPhone;
-            existing.Address = updatedCustomer.Address?.Trim();
-            existing.RewardPoints = updatedCustomer.RewardPoints;
-            existing.MembershipRank = updatedCustomer.MembershipRank;
-
+            customer.CustomerName = updatedCustomer.CustomerName.Trim();
+            customer.PhoneNumber = phone;
+            customer.Address = updatedCustomer.Address?.Trim();
+            customer.RewardPoints = updatedCustomer.RewardPoints;
+            customer.MembershipRank = updatedCustomer.MembershipRank.Trim();
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        // 6. DELETE: api/customers/{id} (Xóa khách hàng)
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public IActionResult Delete(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(int id)
         {
-            var existing = _customers.FirstOrDefault(c => c.CustomerId == id);
-            if (existing == null) return NotFound($"Không tìm thấy khách hàng ID = {id}");
+            var customer = await _context.Customers.FindAsync(id);
+            if (customer is null)
+                return NotFound(new { message = $"Không tìm thấy khách hàng ID = {id}." });
 
-            _customers.Remove(existing);
+            _context.Customers.Remove(customer);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
     }
 }
+
+
+
+
+
