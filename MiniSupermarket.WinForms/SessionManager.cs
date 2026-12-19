@@ -7,11 +7,13 @@ namespace MiniSupermarket.WinForms
     {
         public static string JwtToken { get; set; } = string.Empty;
         public static string CurrentRole { get; set; } = string.Empty;
+        public static string CurrentUsername { get; set; } = string.Empty;
 
         public static void Clear()
         {
             JwtToken = string.Empty;
             CurrentRole = string.Empty;
+            CurrentUsername = string.Empty;
         }
     }
 
@@ -39,6 +41,7 @@ namespace MiniSupermarket.WinForms
 
             SessionManager.JwtToken = result.Token;
             SessionManager.CurrentRole = result.Role;
+            SessionManager.CurrentUsername = username;
             return true;
         }
 

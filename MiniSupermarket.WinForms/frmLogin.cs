@@ -21,69 +21,102 @@ private Label lblTitle = null!;
 
         private void BuildLoginUI()
         {
-            this.Text = "Đăng nhập hệ thống - Văn phòng phẩm Sunny";
-            this.Size = new Size(400, 260);
+            Text = "Đăng nhập - Sunny MiniMart";
+            Size = new Size(760, 500);
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
+            BackColor = Color.FromArgb(244, 246, 250);
+            Font = new Font("Segoe UI", 10F);
 
-            lblTitle = new Label
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 255));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var brand = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(24, 30, 48), Padding = new Padding(28) };
+            var brandTitle = new Label
             {
-                Text = "ĐĂNG NHẬP HỆ THỐNG",
-                Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(95, 18)
+                Text = "🛒\nSUNNY\nMINIMART",
+                Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = false,
+                Dock = DockStyle.Top,
+                Height = 165,
+                TextAlign = ContentAlignment.MiddleLeft
             };
+            var brandText = new Label { Text = "HỆ THỐNG QUẢN LÝ\nBÁN LẺ & TỒN KHO", Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(190, 205, 230), AutoSize = false, Dock = DockStyle.Top, Height = 70 };
+            brand.Controls.Add(brandText);
+            brand.Controls.Add(brandTitle);
+            layout.Controls.Add(brand, 0, 0);
 
+            var content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(48, 38, 48, 28), BackColor = Color.White };
+            layout.Controls.Add(content, 1, 0);
+            Controls.Add(layout);
+            lblTitle = new Label { Text = "Chào mừng trở lại", Font = new Font("Segoe UI", 21F, FontStyle.Bold), ForeColor = Color.FromArgb(24, 30, 48), AutoSize = true, Location = new Point(48, 34) };
+            var subtitle = new Label { Text = "Đăng nhập bằng tài khoản nhân viên của bạn.", Font = new Font("Segoe UI", 10F), ForeColor = Color.DimGray, AutoSize = true, Location = new Point(50, 78) };
             lblUser = new Label
             {
-                Text = "Tài khoản:",
-                Font = new Font("Segoe UI", 10F),
+                Text = "TÊN ĐĂNG NHẬP",
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(75, 85, 99),
                 AutoSize = true,
-                Location = new Point(35, 68)
+                Location = new Point(50, 132)
             };
 
             txtUser = new TextBox
             {
                 Name = "txtUser",
-                Font = new Font("Segoe UI", 10F),
-                Location = new Point(140, 65),
-                Size = new Size(205, 27)
+                Font = new Font("Segoe UI", 11F),
+                Location = new Point(50, 156),
+                Size = new Size(350, 34),
+                BorderStyle = BorderStyle.FixedSingle
             };
 
             lblPass = new Label
             {
-                Text = "Mật khẩu:",
-                Font = new Font("Segoe UI", 10F),
+                Text = "MẬT KHẨU",
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(75, 85, 99),
                 AutoSize = true,
-                Location = new Point(35, 112)
+                Location = new Point(50, 211)
             };
 
             txtPass = new TextBox
             {
                 Name = "txtPass",
-                Font = new Font("Segoe UI", 10F),
-                Location = new Point(140, 109),
-                Size = new Size(205, 27),
+                Font = new Font("Segoe UI", 11F),
+                Location = new Point(50, 235),
+                Size = new Size(350, 34),
+                BorderStyle = BorderStyle.FixedSingle,
                 UseSystemPasswordChar = true
             };
 
             btnLogin = new Button
             {
                 Name = "btnLogin",
-                Text = "Đăng nhập hệ thống",
+                Text = "ĐĂNG NHẬP",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Location = new Point(140, 158),
-                Size = new Size(205, 36)
+                Location = new Point(50, 294),
+                Size = new Size(350, 44),
+                BackColor = Color.FromArgb(41, 100, 180),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
             };
+            btnLogin.FlatAppearance.BorderSize = 0;
             btnLogin.Click += btnLogin_Click;
+            txtPass.KeyDown += (_, args) => { if (args.KeyCode == Keys.Enter) { args.SuppressKeyPress = true; btnLogin.PerformClick(); } };
 
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(lblUser);
-            this.Controls.Add(txtUser);
-            this.Controls.Add(lblPass);
-            this.Controls.Add(txtPass);
-            this.Controls.Add(btnLogin);
+            var hint = new Label { Text = "Tài khoản mẫu: admin, cashier hoặc cashier2\nMật khẩu: 123456", Font = new Font("Segoe UI", 9F), ForeColor = Color.Gray, AutoSize = true, Location = new Point(50, 357) };
+            content.Controls.Add(lblTitle);
+            content.Controls.Add(subtitle);
+            content.Controls.Add(lblUser);
+            content.Controls.Add(txtUser);
+            content.Controls.Add(lblPass);
+            content.Controls.Add(txtPass);
+            content.Controls.Add(btnLogin);
+            content.Controls.Add(hint);
+            AcceptButton = btnLogin;
         }
 
         private async void btnLogin_Click(object? sender, EventArgs e)

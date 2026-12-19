@@ -60,19 +60,19 @@ namespace MiniSupermarket.API.Data
             modelBuilder.Entity<User>().HasData(
                 new User { UserId = 1, Username = "admin", PasswordHash = samplePasswordHash, FullName = "Quản trị viên Sunny", Role = "Admin", IsActive = true },
                 new User { UserId = 2, Username = "cashier", PasswordHash = samplePasswordHash, FullName = "Thu ngân Sunny", Role = "Cashier", IsActive = true },
-                new User { UserId = 3, Username = "cashier02", PasswordHash = samplePasswordHash, FullName = "Nguyễn Thị Mai", Role = "Cashier", IsActive = true },
-                new User { UserId = 4, Username = "cashier03", PasswordHash = samplePasswordHash, FullName = "Trần Văn Nam", Role = "Cashier", IsActive = true },
-                new User { UserId = 5, Username = "cashier04", PasswordHash = samplePasswordHash, FullName = "Lê Thị Hoa", Role = "Cashier", IsActive = true },
-                new User { UserId = 6, Username = "cashier05", PasswordHash = samplePasswordHash, FullName = "Phạm Minh Tuấn", Role = "Cashier", IsActive = true },
-                new User { UserId = 7, Username = "cashier06", PasswordHash = samplePasswordHash, FullName = "Hoàng Thu Trang", Role = "Cashier", IsActive = true },
-                new User { UserId = 8, Username = "cashier07", PasswordHash = samplePasswordHash, FullName = "Đỗ Quốc Bảo", Role = "Cashier", IsActive = true },
-                new User { UserId = 9, Username = "cashier08", PasswordHash = samplePasswordHash, FullName = "Vũ Ngọc Anh", Role = "Cashier", IsActive = true },
-                new User { UserId = 10, Username = "cashier09", PasswordHash = samplePasswordHash, FullName = "Bùi Đức Long", Role = "Cashier", IsActive = true },
-                new User { UserId = 11, Username = "cashier10", PasswordHash = samplePasswordHash, FullName = "Đặng Mỹ Linh", Role = "Cashier", IsActive = true },
-                new User { UserId = 12, Username = "cashier11", PasswordHash = samplePasswordHash, FullName = "Ngô Hoàng Phúc", Role = "Cashier", IsActive = true },
-                new User { UserId = 13, Username = "cashier12", PasswordHash = samplePasswordHash, FullName = "Phan Thảo Vy", Role = "Cashier", IsActive = true },
-                new User { UserId = 14, Username = "cashier13", PasswordHash = samplePasswordHash, FullName = "Hồ Gia Huy", Role = "Cashier", IsActive = true },
-                new User { UserId = 15, Username = "cashier14", PasswordHash = samplePasswordHash, FullName = "Dương Khánh An", Role = "Cashier", IsActive = true }
+                new User { UserId = 3, Username = "cashier2", PasswordHash = samplePasswordHash, FullName = "Nguyễn Thị Mai", Role = "Cashier", IsActive = true },
+                new User { UserId = 4, Username = "cashier02", PasswordHash = samplePasswordHash, FullName = "Phạm Bán Hàng", Role = "Cashier", IsActive = true },
+                new User { UserId = 5, Username = "cashier03", PasswordHash = samplePasswordHash, FullName = "Hoàng Thu Ngân", Role = "Cashier", IsActive = true },
+                new User { UserId = 6, Username = "cashier04", PasswordHash = samplePasswordHash, FullName = "Vũ Thị Quầy", Role = "Cashier", IsActive = true },
+                new User { UserId = 7, Username = "cashier05", PasswordHash = samplePasswordHash, FullName = "Đỗ Bán Lẻ", Role = "Cashier", IsActive = true },
+                new User { UserId = 8, Username = "ware01", PasswordHash = samplePasswordHash, FullName = "Ngô Quản Kho", Role = "Warehouse", IsActive = true },
+                new User { UserId = 9, Username = "ware02", PasswordHash = samplePasswordHash, FullName = "Bùi Kiểm Kê", Role = "Warehouse", IsActive = true },
+                new User { UserId = 10, Username = "ware03", PasswordHash = samplePasswordHash, FullName = "Dương Thủ Kho", Role = "Warehouse", IsActive = true },
+                new User { UserId = 11, Username = "ware04", PasswordHash = samplePasswordHash, FullName = "Lý Nhập Hàng", Role = "Warehouse", IsActive = true },
+                new User { UserId = 12, Username = "admin_backup", PasswordHash = samplePasswordHash, FullName = "Đặng Hỗ Trợ", Role = "Admin", IsActive = true },
+                new User { UserId = 13, Username = "cashier06", PasswordHash = samplePasswordHash, FullName = "Hồ Ca Chiều", Role = "Cashier", IsActive = true },
+                new User { UserId = 14, Username = "ware05", PasswordHash = samplePasswordHash, FullName = "Trương Vận Chuyển", Role = "Warehouse", IsActive = true },
+                new User { UserId = 15, Username = "supervisor", PasswordHash = samplePasswordHash, FullName = "Mai Giám Sát", Role = "Admin", IsActive = true }
             );
 
             modelBuilder.Entity<Customer>()

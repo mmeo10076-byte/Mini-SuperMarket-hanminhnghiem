@@ -122,6 +122,22 @@ Phần Buổi 3 hiện có API EF Core cho Categories và Customers; sáu bảng
 
 ---
 
+## Buổi 4 – Form Shell, điều hướng động và phân quyền giao diện
+
+WinForms hiện dùng `Form1` làm Single-Form Shell: sidebar cố định, header có thông tin phiên làm việc và vùng `panelMainContent` ảo để nhúng Form con (`TopLevel = false`, bỏ viền, `Dock = Fill`). Form con cũ được đóng trước khi chuyển màn hình; tiêu đề và màu nút menu đồng bộ theo màn hình đang chọn. Đăng xuất xóa token, tên đăng nhập và vai trò rồi quay lại màn hình đăng nhập.
+
+| Vai trò | Màn hình mặc định | Màn hình được phép |
+| --- | --- | --- |
+| Admin | Quản lý Danh mục | POS, Danh mục, Sản phẩm, Khách hàng, Báo cáo, Tài khoản |
+| Cashier | POS | POS, Khách hàng |
+| Warehouse | Sản phẩm | Danh mục, Sản phẩm |
+
+Các màn hình Categories và Customers dùng API hiện có. FormUserManagement đọc và ghi trực tiếp bảng `Users` qua API Admin-only: xem danh sách, tạo tài khoản, đặt lại mật khẩu và khóa/mở khóa. FormProductManagement đã nối CRUD/lọc với các bảng `Products` và `Categories`, chỉ cho Admin/Warehouse thao tác. FormPOS và FormQuickReport vẫn là giao diện khung vì API `orders/checkout` và endpoint báo cáo thuộc hướng tích hợp Buổi 5 trong tài liệu thực hành. Báo cáo có kiểm tra quyền Admin ở action ngoài việc ẩn menu theo vai trò.
+
+Tài khoản mẫu đăng nhập theo cơ sở dữ liệu hiện tại là `admin`, `cashier` và `cashier2`; mật khẩu ban đầu là `123456`. Migration `AlignSampleUsernames` đồng bộ ba tài khoản này vào dữ liệu seed của EF Core. Chạy `dotnet ef database update --project MiniSupermarket.API` để áp dụng migration trên cơ sở dữ liệu mới hoặc cập nhật cơ sở dữ liệu hiện có.
+
+---
+
 ## 👨‍💻 5. Tác giả
 Họ tên sinh viên: Hán Minh Nghiêm
 
